@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package internal;
+
+option go_package = "distributed-graph-db/pkg/internal_v1";
+
+import "proto/graph.proto";
+
+service InternalService {
+  // --- Replication & Consensus ---
+  // Send heartbeat to followers
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  
+  // Replicate a write operation log entry to followers
+  rpc ReplicateLog(ReplicateLogRequest) returns (ReplicateLogResponse);
+
+  // --- Distributed Queries ---
+  // Get neighbors from a specific shard (used by Query Router or other Shards)
+  rpc GetShardNeighbors(GetShardNeighborsRequest) returns (GetShardNeighborsResponse);
+}
+
+message HeartbeatRequest {
+  string leader_id = 1;
+  int64 term = 2;
+}
+
+message HeartbeatResponse {
+  bool success = 1;
+}
+
+enum OperationType {
+  OP_ADD_NODE = 0;
+  OP_ADD_EDGE = 1;
+}
+
+message LogEntry {
+  int64 index = 1;
+  int64 term = 2;
+  OperationType op_type = 3;
+  bytes data = 4; // Serialized Node or Edge
+}
+
+message ReplicateLogRequest {
+  string leader_id = 1;
+  repeated LogEntry entries = 2;
+}
+
+message ReplicateLogResponse {
+  bool success = 1;
+  int64 last_index = 2;
+}
+
+message GetShardNeighborsRequest {
+  string node_id = 1;
+}
+
+message GetShardNeighborsResponse {
+  repeated string neighbor_ids = 1;
+  // Potentially return edge weights too for Dijkstra
+  map<string, double> weights = 2;
+}

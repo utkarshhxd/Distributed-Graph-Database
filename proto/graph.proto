@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package graph;
+
+option go_package = "distributed-graph-db/pkg/graph_v1";
+
+service GraphService {
+  // Add a node to the graph
+  rpc AddNode(AddNodeRequest) returns (AddNodeResponse);
+  
+  // Add an edge between two nodes
+  rpc AddEdge(AddEdgeRequest) returns (AddEdgeResponse);
+  
+  // Get node details
+  rpc GetNode(GetNodeRequest) returns (GetNodeResponse);
+  
+  // Find neighbors of a node
+  rpc GetNeighbors(GetNeighborsRequest) returns (GetNeighborsResponse);
+  
+  // Find shortest path between two nodes (BFS/Dijkstra)
+  rpc ShortestPath(ShortestPathRequest) returns (ShortestPathResponse);
+}
+
+message Node {
+  string id = 1;
+  map<string, string> properties = 2;
+}
+
+message Edge {
+  string from_node_id = 1;
+  string to_node_id = 2;
+  double weight = 3;
+  map<string, string> properties = 4;
+}
+
+message AddNodeRequest {
+  Node node = 1;
+}
+
+message AddNodeResponse {
+  bool success = 1;
+}
+
+message AddEdgeRequest {
+  Edge edge = 1;
+}
+
+message AddEdgeResponse {
+  bool success = 1;
+}
+
+message GetNodeRequest {
+  string node_id = 1;
+}
+
+message GetNodeResponse {
+  Node node = 1;
+  bool found = 2;
+}
+
+message GetNeighborsRequest {
+  string node_id = 1;
+}
+
+message GetNeighborsResponse {
+  repeated string neighbor_ids = 1;
+}
+
+message ShortestPathRequest {
+  string start_node_id = 1;
+  string end_node_id = 2;
+  string algorithm = 3; // "BFS" or "Dijkstra"
+}
+
+message ShortestPathResponse {
+  repeated string path = 1;
+  double distance = 2;
+}
